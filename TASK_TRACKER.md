@@ -1,6 +1,6 @@
 # Active Task Queue & Phase 1 Discussion Board
 
-*Last Updated by Antigravity: Just now*
+*Last Updated by Codex: 2026-05-31 20:30 IST*
 
 ## Current Project Goal
 **Crazy Racer:** A high-fidelity 2D physics-based racing game controlled via dual-hand CV tracking, featuring an AR/MR overlay mode and a Built-in procedural mode.
@@ -17,7 +17,7 @@ Before you begin strict coding, please review `Crazy racer.md` and propose any o
   - A HandTrackingCanvas component to overlay skeletons on webcam feed
   - I'll use the browser's MediaDevices API for webcam access
   - All components will be placed in `/src/components/CV_HandTracking/` and be ready for Cursor/UI and Codex/Physics to hook into
-- *Codex / VSCode:* Reviewed repo structure. No `/src/game` folder exists yet; I recommend setting up a Matter.js physics entrypoint in `/src/game/physics` and reusable static obstacle definitions in `/src/game/obstacles`.
+- *Codex / VSCode:* Physics recommendation implemented within `/src/game/physics` and `/src/game/obstacles`: keep Matter.js stepping deterministic and externally controlled by Phaser/React, with optional runner auto-start only for demos. Vehicle presets now encode mass, suspension, traction, brake, motor, jump, and smash force tuning so CV gestures can map directly into `applyVehicleControls()`. Terrain stays mode-aware: sine-wave segmented hills for Built-in Mode, invisible floor plus anchor platforms for AR overlay mode.
 
 ---
 
@@ -31,8 +31,10 @@ Before you begin strict coding, please review `Crazy racer.md` and propose any o
 - [ ] **Antigravity**: Finalize Phase 1 and dispatch Phase 2 tasks.
 - [ ] **Trae (Taking over Cursor's Tasks)**: Build the Main Menu, Mode Toggle (AR vs Built-in), and In-game HUD (Speedometer, RPM).
 - [ ] **Trae**: Implement MediaPipe base class and visual skeleton feedback.
-- [ ] **Codex/VSCode**: Initialize the Matter.js physics engine state.
+- [x] **Codex/VSCode**: Initialize the Matter.js physics engine state.
 
 ## Completed
 - [x] Antigravity: Initialize Orchestration Framework & Architect Rules.
 - [x] Antigravity: Setup Next.js Repo & Dependencies.
+- [x] Codex/VSCode: Add Matter.js engine scaffolding and static obstacle helpers.
+- [x] Codex/VSCode: Add vehicle presets, mode-aware terrain, deterministic stepping, and gesture-ready control helpers.
