@@ -2,8 +2,7 @@
 
 import { createContext, useState, useRef, useEffect, useCallback, type ReactNode } from 'react';
 import { type HandTrackingState, type HandData } from './types';
-
-const Hands = require('@mediapipe/hands');
+import type { Hands, NormalizedLandmark, Results } from '@mediapipe/hands';
 
 interface HandTrackingContextType extends HandTrackingState {
   startTracking: () => Promise<void>;
@@ -28,11 +27,11 @@ export function HandTrackingProvider({ children }: HandTrackingProviderProps) {
 
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const handsRef = useRef<any>(null);
+  const handsRef = useRef<Hands | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const animationFrameRef = useRef<number | null>(null);
 
-  const calculateGesture = useCallback((landmarks: any[]): 'fist' | 'palm' | 'pinch' | 'point' | 'unknown' => {
+  const calculateGesture = useCallback((landmarks: NormalizedLandmark[]): 'fist' | 'palm' | 'pinch' | 'point' | 'unknown' => {
     const fingerTips = [8, 12, 16, 20];
     const fingerPips = [6, 10, 14, 18];
     const thumbTip = 4;
@@ -65,20 +64,20 @@ export function HandTrackingProvider({ children }: HandTrackingProviderProps) {
     return 'unknown';
   }, []);
 
-  const onResults = useCallback((results: any) => {
+  const onResults = useCallback((results: Results) => {
     const newState: Partial<HandTrackingState> = {
       leftHand: null,
       rightHand: null,
     };
 
     if (results.multiHandLandmarks && results.multiHandedness) {
-      results.multiHandLandmarks.forEach((landmarks: any[], index: number) => {
+      results.multiHandLandmarks.forEach((landmarks, index) => {
         const handedness = results.multiHandedness[index].label;
         const gesture = calculateGesture(landmarks);
 
         const handData: HandData = {
           handedness,
-          landmarks: landmarks.map(l => ({ x: l.x, y: l.y, z: l.z })),
+          landmarks: landmarks.map((l) => ({ x: l.x, y: l.y, z: l.z })),
           gesture,
         };
 
@@ -108,7 +107,8 @@ export function HandTrackingProvider({ children }: HandTrackingProviderProps) {
         setState(prev => ({ ...prev, isCameraReady: true }));
       }
 
-      const hands = new Hands.Hands({
+      const { Hands } = await import('@mediapipe/hands');
+      const hands = new Hands({
         locateFile: (file: string) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`,
       });
 
@@ -151,6 +151,8 @@ export function HandTrackingProvider({ children }: HandTrackingProviderProps) {
       streamRef.current.getTracks().forEach(track => track.stop());
       streamRef.current = null;
     }
+    void handsRef.current?.close();
+    handsRef.current = null;
     setState(prev => ({
       ...prev,
       isCameraReady: false,

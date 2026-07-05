@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { useHandTracking } from './useHandTracking';
+import type { HandData, HandLandmark } from './types';
 
 interface HandTrackingCanvasProps {
   width?: number;
@@ -37,7 +38,7 @@ export function HandTrackingCanvas({ width = 1280, height = 720, className }: Ha
       ctx.restore();
     }
 
-    const drawHand = (hand: any, color: string) => {
+    const drawHand = (hand: HandData | null, color: string) => {
       if (!hand) return;
 
       ctx.strokeStyle = color;
@@ -54,7 +55,7 @@ export function HandTrackingCanvas({ width = 1280, height = 720, className }: Ha
       });
 
       ctx.fillStyle = color;
-      hand.landmarks.forEach((lm: any) => {
+      hand.landmarks.forEach((lm: HandLandmark) => {
         ctx.beginPath();
         ctx.arc(lm.x * canvas.width, lm.y * canvas.height, 6, 0, 2 * Math.PI);
         ctx.fill();

@@ -1,4 +1,4 @@
-export { HandTrackingProvider } from './HandTrackingProvider';
-export { useHandTracking } from './useHandTracking';
-export { HandTrackingCanvas } from './HandTrackingCanvas';
-export type { HandData, HandTrackingState, HandLandmark } from './types';
+export { HandTracker, useHandTracker } from './HandTracker';
+export { classifyGestures } from './gestureClassifier';
+export type { HandGestureState } from './HandTracker';
+
